@@ -1,0 +1,73 @@
+// Modelo Entidade-Relacionamento (ER) - Billionaires Statistics DB (CC2005)
+// Sintaxe dbdia (notacao Chen / Elmasri & Navathe)
+
+// Entidades-Tipo
+
+Billionaire (
+  _ billionaire_id _,
+  rank,
+  net_worth_million,
+  full_name,
+  first_name ?,
+  last_name,
+  age ?,
+  birth_date ?,
+  gender,
+  self_made,
+  status,
+  title ?,
+  residence_city ?
+)
+
+Country (
+  _ country_id _,
+  name,
+  cpi ?,
+  cpi_change ?,
+  gdp_usd ?,
+  tertiary_education_pct ?,
+  primary_education_pct ?,
+  life_expectancy ?,
+  tax_revenue_pct ?,
+  total_tax_rate_pct ?,
+  population ?,
+  latitude ?,
+  longitude ?
+)
+
+State (
+  _ state_id _,
+  name,
+  region
+)
+
+Industry (
+  _ industry_id _,
+  name
+)
+
+Organization (
+  _ organization_id _,
+  name
+)
+
+WealthSource (
+  _ source_id _,
+  name
+)
+
+// Relacionamentos
+
+Billionaire === N === < belongs_to_industry > --- 1 --- Industry
+
+Billionaire === N === < has_citizenship > --- 1 --- Country
+
+Billionaire --- N --- < resides_in_country > --- 1 --- Country
+
+Billionaire --- N --- < resides_in_state > --- 1 --- State
+
+State === N === < belongs_to_country > --- 1 --- Country
+
+Billionaire --- N --- < affiliated_with > --- 1 --- Organization
+
+Billionaire === M === < has_wealth_source > --- N --- WealthSource
