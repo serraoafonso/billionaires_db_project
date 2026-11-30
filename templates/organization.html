@@ -5,11 +5,7 @@
 {% block content %}
 <p class="back-link"><a href="/organizations">← Voltar a Organizações</a></p>
 <h1>{{ organization.name }}</h1>
-
-<div class="detail-box">
-  <p><b>Indústria:</b> <a href="/industries/{{ organization.industry_id }}">{{ organization.industry_name }}</a></p>
-  <p><b>País sede:</b> <a href="/countries/{{ organization.country_id }}">{{ organization.country_name }}</a></p>
-</div>
+<p class="subtitle">{{ billionaires | length }} bilionários associados.</p>
 
 <h2>Bilionários associados</h2>
 <table>
@@ -17,8 +13,10 @@
     <tr>
       <th>Rank</th>
       <th>Nome</th>
+      <th>Cargo / Título</th>
       <th>Património (M USD)</th>
-      <th>País</th>
+      <th>Cidadania</th>
+      <th>Indústria</th>
     </tr>
   </thead>
   <tbody>
@@ -26,8 +24,14 @@
     <tr>
       <td>#{{ b.rank }}</td>
       <td><a href="/billionaires/{{ b.billionaire_id }}">{{ b.full_name }}</a></td>
-      <td>{{ b.net_worth_million }}</td>
+      <td>{{ b.title if b.title else '—' }}</td>
+      <td>{{ "{:,}".format(b.net_worth_million) }}</td>
       <td><a href="/countries/{{ b.country_id }}">{{ b.country_name }}</a></td>
+      <td><a href="/industries/{{ b.industry_id }}">{{ b.industry_name }}</a></td>
+    </tr>
+    {% else %}
+    <tr>
+      <td colspan="6">Nenhum bilionário associado a esta organização.</td>
     </tr>
     {% endfor %}
   </tbody>

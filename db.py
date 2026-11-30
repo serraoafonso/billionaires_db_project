@@ -3,8 +3,7 @@ import os
 import re
 import sqlite3
 
-# TODO: Alterar para 'billionaires.db' quando a Pessoa 2 entregar a BD final
-DB_FILE = 'billionaires_mock.db'
+DB_FILE = 'billionaires.db'
 
 DB = {}
 

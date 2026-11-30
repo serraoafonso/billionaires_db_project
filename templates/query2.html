@@ -10,7 +10,6 @@
   <thead>
     <tr>
       <th>País</th>
-      <th>Região</th>
       <th>Nº Bilionários</th>
       <th>Património Total (M USD)</th>
       <th>Património Médio (M USD)</th>
@@ -20,9 +19,8 @@
     {% for r in rows %}
     <tr>
       <td><a href="/countries/{{ r.country_id }}">{{ r.country_name }}</a></td>
-      <td>{{ r.region }}</td>
       <td>{{ r.total_billionaires }}</td>
-      <td>{{ r.total_worth }}</td>
+      <td>{{ "{:,}".format(r.total_worth) }}</td>
       <td>{{ r.avg_worth }}</td>
     </tr>
     {% endfor %}

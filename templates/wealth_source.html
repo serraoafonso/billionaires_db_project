@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ source.name }} · Billionaires DB{% endblock %}
+
+{% block content %}
+<p class="back-link"><a href="/wealth_sources">← Voltar a Fontes de Riqueza</a></p>
+<h1>{{ source.name }}</h1>
+<p class="subtitle">{{ billionaires | length }} bilionários com esta fonte de riqueza.</p>
+
+<h2>Bilionários</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Rank</th>
+      <th>Nome</th>
+      <th>Património (M USD)</th>
+      <th>Cidadania</th>
+      <th>Indústria</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for b in billionaires %}
+    <tr>
+      <td>#{{ b.rank }}</td>
+      <td><a href="/billionaires/{{ b.billionaire_id }}">{{ b.full_name }}</a></td>
+      <td>{{ "{:,}".format(b.net_worth_million) }}</td>
+      <td><a href="/countries/{{ b.country_id }}">{{ b.country_name }}</a></td>
+      <td><a href="/industries/{{ b.industry_id }}">{{ b.industry_name }}</a></td>
+    </tr>
+    {% else %}
+    <tr>
+      <td colspan="5">Nenhum bilionário associado a esta fonte de riqueza.</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

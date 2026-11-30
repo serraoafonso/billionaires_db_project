@@ -8,13 +8,33 @@
 
 <div class="detail-box">
   <p><b>Rank:</b> #{{ b.rank }}</p>
-  <p><b>Património líquido:</b> {{ b.net_worth_million }} M USD</p>
-  <p><b>Idade:</b> {{ b.age }}</p>
+  <p><b>Património líquido:</b> {{ "{:,}".format(b.net_worth_million) }} M USD</p>
+  <p><b>Primeiro nome:</b> {{ b.first_name if b.first_name else '—' }}</p>
+  <p><b>Apelido:</b> {{ b.last_name }}</p>
+  <p><b>Idade:</b> {{ b.age if b.age is not none else '—' }}</p>
+  <p><b>Data de nascimento:</b> {{ b.birth_date if b.birth_date else '—' }}</p>
   <p><b>Género:</b> {{ b.gender }}</p>
   <p><b>Self-made:</b> {{ 'Sim' if b.self_made else 'Não' }}</p>
-  <p><b>Fonte de riqueza:</b> {{ b.source }}</p>
+  <p><b>Estado da fortuna (status):</b> {{ b.status }}</p>
+  <p><b>Título / Cargo:</b> {{ b.title if b.title else '—' }}</p>
   <p><b>Cidadania:</b> <a href="/countries/{{ b.citizenship_country_id }}">{{ b.citizenship_name }}</a></p>
-  <p><b>País de residência:</b> <a href="/countries/{{ b.residence_country_id }}">{{ b.residence_name }}</a></p>
+  <p>
+    <b>País de residência:</b>
+    {% if b.residence_country_id %}
+      <a href="/countries/{{ b.residence_country_id }}">{{ b.residence_name }}</a>
+    {% else %}
+      —
+    {% endif %}
+  </p>
+  <p>
+    <b>Estado de residência:</b>
+    {% if b.residence_state_id %}
+      <a href="/states/{{ b.residence_state_id }}">{{ b.state_name }}</a> ({{ b.state_region }})
+    {% else %}
+      —
+    {% endif %}
+  </p>
+  <p><b>Cidade de residência:</b> {{ b.residence_city if b.residence_city else '—' }}</p>
   <p><b>Indústria:</b> <a href="/industries/{{ b.industry_id }}">{{ b.industry_name }}</a></p>
   <p>
     <b>Organização:</b>
@@ -23,6 +43,14 @@
     {% else %}
       —
     {% endif %}
+  </p>
+  <p>
+    <b>Fontes de riqueza:</b>
+    {% for s in sources %}
+      <a href="/wealth_sources/{{ s.source_id }}">{{ s.name }}</a>{% if not loop.last %}, {% endif %}
+    {% else %}
+      —
+    {% endfor %}
   </p>
 </div>
 {% endblock %}

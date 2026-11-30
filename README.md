@@ -20,8 +20,6 @@ Projeto da unidade curricular **Bases de Dados (CC2005)** da Faculdade de Ciênc
 | `app.py`, `db.py`, `server.py`, `templates/`, `static/` | **Pessoa 4** | Aplicação web Flask (`/`, `/T`, `/T/k`, 10 queries, links por FK, SQL `?`) |
 | `docs/relatorio.docx` e `docs/slides/` | **Pessoa 4** | Relatório final consolidado e slides da apresentação |
 
-*Nota: `create_mock_db.py` e `billionaires_mock.db` são apenas temporários para testar a app Flask enquanto a base de dados final não é entregue.*
-
 ---
 
 ## Como executar a aplicação Flask localmente
@@ -34,19 +32,13 @@ source venv/bin/activate
 pip3 install -r requirements.txt
 ```
 
-2. *(Opcional, em modo mock)* Recriar a base de dados temporária de testes:
-
-```bash
-python3 create_mock_db.py
-```
-
-3. Testar a ligação à base de dados (exemplo com a tabela `countries`):
+2. Testar a ligação à base de dados (exemplo com a tabela `countries`):
 
 ```bash
 python3 test_db_connection.py countries
 ```
 
-4. Iniciar o servidor Flask:
+3. Iniciar o servidor Flask:
 
 ```bash
 python3 server.py
@@ -75,4 +67,4 @@ Todas as interrogações com parâmetros utilizam **instruções SQL parametriza
 
 - **Prazo no Moodle:** 11 de dezembro (relatório, base de dados `billionaires.db` e aplicação Flask).
 - **Apresentação:** semana de 14 a 18 de dezembro.
-- Antes da entrega final, remover os ficheiros temporários de mock (`create_mock_db.py` e `billionaires_mock.db`) e confirmar `DB_FILE = 'billionaires.db'` em `db.py`.
+- Confirmar `DB_FILE = 'billionaires.db'` em `db.py` e validar todas as rotas e as 10 interrogações SQL antes da entrega.

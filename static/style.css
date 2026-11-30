@@ -171,7 +171,29 @@ tbody tr:hover {
   padding: 7px 10px;
   border: 1px solid #cbd5e1;
   border-radius: 6px;
-  width: 160px;
+  width: 220px;
+}
+
+/* Paginação simples */
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 24px;
+  font-size: 14px;
+}
+
+.pagination a {
+  padding: 6px 12px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+}
+
+.pagination a:hover {
+  background: #f1f5f9;
+  text-decoration: none;
 }
 
 .filter-form button {

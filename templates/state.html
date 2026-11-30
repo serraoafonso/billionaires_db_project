@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ state.name }} · Billionaires DB{% endblock %}
+
+{% block content %}
+<p class="back-link"><a href="/states">← Voltar a Estados</a></p>
+<h1>{{ state.name }}</h1>
+
+<div class="detail-box">
+  <p><b>Região censitária:</b> {{ state.region }}</p>
+  <p><b>País:</b> <a href="/countries/{{ state.country_id }}">{{ state.country_name }}</a></p>
+</div>
+
+<h2>Bilionários residentes em {{ state.name }} ({{ billionaires | length }})</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Rank</th>
+      <th>Nome</th>
+      <th>Património (M USD)</th>
+      <th>Cidade</th>
+      <th>Cidadania</th>
+      <th>Indústria</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for b in billionaires %}
+    <tr>
+      <td>#{{ b.rank }}</td>
+      <td><a href="/billionaires/{{ b.billionaire_id }}">{{ b.full_name }}</a></td>
+      <td>{{ "{:,}".format(b.net_worth_million) }}</td>
+      <td>{{ b.residence_city if b.residence_city else '—' }}</td>
+      <td><a href="/countries/{{ b.country_id }}">{{ b.citizenship_name }}</a></td>
+      <td><a href="/industries/{{ b.industry_id }}">{{ b.industry_name }}</a></td>
+    </tr>
+    {% else %}
+    <tr>
+      <td colspan="6">Nenhum bilionário residente neste estado.</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

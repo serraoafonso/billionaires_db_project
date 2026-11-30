@@ -19,7 +19,7 @@
     <tr>
       <td><a href="/industries/{{ i.industry_id }}">{{ i.name }}</a></td>
       <td>{{ i.billionaire_count }}</td>
-      <td>{{ i.total_worth }}</td>
+      <td>{{ "{:,}".format(i.total_worth) }}</td>
     </tr>
     {% endfor %}
   </tbody>
