@@ -1,70 +1,36 @@
-# Billionaires Statistics · Projeto de Bases de Dados
+# Billionaires Statistics - Projeto de Bases de Dados (CC2005)
 
-Projeto da unidade curricular **Bases de Dados (CC2005)** da Faculdade de Ciências da Universidade do Porto (FCUP). O objetivo é modelar e construir uma base de dados relacional em SQLite a partir do **Billionaires Statistics Dataset** e disponibilizá-la numa aplicação web em Python com Flask.
+Projeto da UC de Bases de Dados (FCUP) sobre o *Billionaires Statistics Dataset*. Inclui a modelação relacional em 3FN, o povoamento da base de dados em SQLite e uma aplicação web em Flask para consultar os dados e as interrogações SQL.
 
-> **Regras para o grupo e agentes de IA:** ver [AGENTS.md](AGENTS.md) antes de adicionar ou alterar código.
-> **Princípio base:** manter todo o código (Python, SQL, HTML e CSS) **o mais simples e percetível possível para um humano**, sem abstrações desnecessárias, fácil de ler e explicar na apresentação oral.
+## Estrutura do projeto
 
----
+- `app.py`, `db.py`, `server.py`, `templates/`, `static/` - Aplicação web em Flask.
+- `billionaires.db` - Base de dados SQLite final.
+- `sql/schema.sql` - Criação das tabelas e restrições.
+- `sql/queries.sql` - As 10 interrogações SQL do projeto.
+- `scripts/populate.py` - Script em Python para limpar o dataset e povoar a base de dados.
+- `data/` - Ficheiro original do dataset (`Billionaires.tsv`).
+- `docs/` - Diagramas ER/Relacional, secções do relatório e slides.
 
-## Estrutura do repositório (onde colocar cada ficheiro)
-
-| Caminho | Responsável | Conteúdo |
-| --- | --- | --- |
-| `docs/` | **Pessoa 1** | Diagramas ER e Relacional (3FN) em PNG/SVG + texto da Secção 1 |
-| `sql/schema.sql` | **Pessoa 2** | Script DDL SQLite (PKs, FKs, tipos, `NOT NULL`, `UNIQUE`, `CHECK`) |
-| `scripts/populate.py` | **Pessoa 2** | Script Python/Pandas reprodutível de limpeza e povoamento |
-| `data/` | **Pessoa 2** | Dataset original / ficheiros CSV auxiliares |
-| `billionaires.db` *(na raiz)* | **Pessoa 2** | Base de dados SQLite final (tem de ficar na mesma pasta que `app.py`) |
-| `sql/queries.sql` | **Pessoa 3** | As 10 interrogações SQL testadas + comentários com título e descrição |
-| `app.py`, `db.py`, `server.py`, `templates/`, `static/` | **Pessoa 4** | Aplicação web Flask (`/`, `/T`, `/T/k`, 10 queries, links por FK, SQL `?`) |
-| `docs/relatorio.docx` e `docs/slides/` | **Pessoa 4** | Relatório final consolidado e slides da apresentação |
-
----
-
-## Como executar a aplicação Flask localmente
-
-1. Criar e ativar o ambiente virtual e instalar dependências:
+## Como correr a aplicação
 
 ```bash
 python3 -m venv venv
 source venv/bin/activate
-pip3 install -r requirements.txt
+pip install -r requirements.txt
+python3 server.py
 ```
 
-2. Testar a ligação à base de dados (exemplo com a tabela `countries`):
+Depois abrir no browser: http://127.0.0.1:9000
+
+Para testar rapidamente a ligação à base de dados numa tabela:
 
 ```bash
 python3 test_db_connection.py countries
 ```
 
-3. Iniciar o servidor Flask:
+## Rotas principais
 
-```bash
-python3 server.py
-```
-
-Abrir no browser: **http://127.0.0.1:9000**
-
----
-
-## Rotas da aplicação web
-
-Nas rotas abaixo, `T` corresponde a uma tabela de entidade e `k` à chave primária de um registo.
-
-| Rota | Funcionalidade |
-| --- | --- |
-| `/` | Página inicial com acesso a todas as tabelas e às 10 interrogações. |
-| `/T` | Lista de registos da tabela `T`, com links para `/T/k` e entidades relacionadas. |
-| `/T/k` | Detalhe do registo `k` da tabela `T`, com links HTML por chaves estrangeiras. |
-| `/queries/1` … `/queries/10` | Execução de cada uma das 10 interrogações SQL, com resultados e links HTML. |
-
-Todas as interrogações com parâmetros utilizam **instruções SQL parametrizadas (`?`)** para prevenir injeção de SQL.
-
----
-
-## Entrega
-
-- **Prazo no Moodle:** 11 de dezembro (relatório, base de dados `billionaires.db` e aplicação Flask).
-- **Apresentação:** semana de 14 a 18 de dezembro.
-- Confirmar `DB_FILE = 'billionaires.db'` em `db.py` e validar todas as rotas e as 10 interrogações SQL antes da entrega.
+- `/` - Página inicial com resumo das tabelas e lista das 10 interrogações.
+- `/billionaires`, `/countries`, `/states`, `/industries`, `/organizations`, `/wealth_sources` - Listagem de cada entidade (com acesso ao detalhe `/<tabela>/<id>`).
+- `/queries/1` a `/queries/10` - Execução das 10 interrogações SQL.

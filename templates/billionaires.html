@@ -1,12 +1,10 @@
 {% extends 'base.html' %}
 
-{% block title %}Bilionários · Billionaires DB{% endblock %}
+{% block title %}Bilionários - Billionaires DB{% endblock %}
 
 {% block content %}
 <h1>Bilionários</h1>
-<p class="subtitle">
-  {{ total }} registos{% if search %} encontrados para "{{ search }}"{% endif %} · Página {{ page }} de {{ total_pages }}.
-</p>
+<p class="subtitle">{{ total }} registos{% if search %} para "{{ search }}"{% endif %} (página {{ page }} de {{ total_pages }}).</p>
 
 <form class="filter-form" method="get" action="/billionaires">
   <label for="q">Pesquisar nome:</label>
@@ -35,8 +33,8 @@
     <tr>
       <td>#{{ b.rank }}</td>
       <td><a href="/billionaires/{{ b.billionaire_id }}">{{ b.full_name }}</a></td>
-      <td>{{ "{:,}".format(b.net_worth_million) }}</td>
-      <td>{{ b.age if b.age is not none else '—' }}</td>
+      <td>{{ b.net_worth_million }}</td>
+      <td>{{ b.age if b.age is not none else '-' }}</td>
       <td>{{ 'Sim' if b.self_made else 'Não' }}</td>
       <td><a href="/countries/{{ b.country_id }}">{{ b.country_name }}</a></td>
       <td><a href="/industries/{{ b.industry_id }}">{{ b.industry_name }}</a></td>
@@ -44,7 +42,7 @@
         {% if b.organization_id %}
           <a href="/organizations/{{ b.organization_id }}">{{ b.organization_name }}</a>
         {% else %}
-          —
+          -
         {% endif %}
       </td>
     </tr>
@@ -58,13 +56,17 @@
 
 {% if total_pages > 1 %}
 <div class="pagination">
-  {% if page > 1 %}
-    <a href="/billionaires?page={{ page - 1 }}{% if search %}&q={{ search | urlencode }}{% endif %}">← Anterior</a>
-  {% endif %}
+  <div>
+    {% if page > 1 %}
+      <a href="/billionaires?page={{ page - 1 }}{% if search %}&q={{ search | urlencode }}{% endif %}">Anterior</a>
+    {% endif %}
+  </div>
   <span>Página {{ page }} de {{ total_pages }}</span>
-  {% if page < total_pages %}
-    <a href="/billionaires?page={{ page + 1 }}{% if search %}&q={{ search | urlencode }}{% endif %}">Seguinte →</a>
-  {% endif %}
+  <div>
+    {% if page < total_pages %}
+      <a href="/billionaires?page={{ page + 1 }}{% if search %}&q={{ search | urlencode }}{% endif %}">Seguinte</a>
+    {% endif %}
+  </div>
 </div>
 {% endif %}
 {% endblock %}

@@ -4,7 +4,6 @@ import re
 import sqlite3
 
 DB_FILE = 'billionaires.db'
-
 DB = {}
 
 
@@ -22,7 +21,6 @@ def execute(sql, args=None):
         connect()
     sql = re.sub(r'\s+', ' ', sql).strip()
     logging.info('SQL: %s | Args: %s', sql, args)
-    # Cursor novo por pedido para evitar conflitos quando o browser faz vários pedidos ao mesmo tempo
     cursor = DB['conn'].cursor()
     if args is not None:
         return cursor.execute(sql, args)

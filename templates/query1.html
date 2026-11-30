@@ -1,11 +1,10 @@
 {% extends 'base.html' %}
 
-{% block title %}Q1 · Billionaires DB{% endblock %}
+{% block title %}Q1 - Billionaires DB{% endblock %}
 
 {% block content %}
-<p class="back-link"><a href="/">← Voltar ao Início</a></p>
-<h1>Q1 — Top bilionários por património líquido</h1>
-<p class="subtitle">Filtra bilionários com património igual ou superior ao valor indicado (SQL parametrizado).</p>
+<p class="back-link"><a href="/">Voltar ao Início</a></p>
+<h1>Q1 - Bilionários com património acima de um valor mínimo</h1>
 
 <form class="filter-form" method="get" action="/queries/1">
   <label for="min_worth">Património mínimo (M USD):</label>

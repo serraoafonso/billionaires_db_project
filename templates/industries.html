@@ -1,10 +1,10 @@
 {% extends 'base.html' %}
 
-{% block title %}Indústrias · Billionaires DB{% endblock %}
+{% block title %}Indústrias - Billionaires DB{% endblock %}
 
 {% block content %}
 <h1>Indústrias</h1>
-<p class="subtitle">{{ industries | length }} setores económicos.</p>
+<p class="subtitle">{{ industries | length }} indústrias.</p>
 
 <table>
   <thead>
@@ -19,7 +19,7 @@
     <tr>
       <td><a href="/industries/{{ i.industry_id }}">{{ i.name }}</a></td>
       <td>{{ i.billionaire_count }}</td>
-      <td>{{ "{:,}".format(i.total_worth) }}</td>
+      <td>{{ i.total_worth }}</td>
     </tr>
     {% endfor %}
   </tbody>

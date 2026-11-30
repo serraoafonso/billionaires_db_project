@@ -1,10 +1,10 @@
 {% extends 'base.html' %}
 
-{% block title %}Estados · Billionaires DB{% endblock %}
+{% block title %}Estados - Billionaires DB{% endblock %}
 
 {% block content %}
 <h1>Estados (EUA)</h1>
-<p class="subtitle">{{ states | length }} estados registados.</p>
+<p class="subtitle">{{ states | length }} estados.</p>
 
 <table>
   <thead>
@@ -23,7 +23,7 @@
       <td>{{ s.region }}</td>
       <td><a href="/countries/{{ s.country_id }}">{{ s.country_name }}</a></td>
       <td>{{ s.billionaire_count }}</td>
-      <td>{{ "{:,}".format(s.total_worth) }}</td>
+      <td>{{ s.total_worth }}</td>
     </tr>
     {% endfor %}
   </tbody>

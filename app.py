@@ -8,10 +8,7 @@ import db
 APP = Flask(__name__)
 
 
-# ===========================================================================
-# Página inicial (/)
-# ===========================================================================
-
+# Pagina inicial
 @APP.route('/')
 def index():
     stats = {
@@ -25,58 +22,36 @@ def index():
     return render_template('index.html', stats=stats)
 
 
-# ===========================================================================
-# Entidade: Bilionários (/billionaires e /billionaires/<id>)
-# ===========================================================================
-
+# Bilionarios
 @APP.route('/billionaires')
 def list_billionaires():
     search = request.args.get('q', default='').strip()
-    page = request.args.get('page', default=1, type=int)
-    if page < 1:
-        page = 1
-
+    page = max(1, request.args.get('page', default=1, type=int))
     per_page = 100
     offset = (page - 1) * per_page
+    pattern = f'%{search}%'
 
-    if search:
-        pattern = f'%{search}%'
-        total = db.execute(
-            'SELECT COUNT(*) AS n FROM billionaires WHERE full_name LIKE ?',
-            [pattern]
-        ).fetchone()['n']
-        billionaires = db.execute("""
-            SELECT b.billionaire_id, b.rank, b.full_name, b.net_worth_million,
-                   b.age, b.self_made,
-                   c.country_id, c.name AS country_name,
-                   i.industry_id, i.name AS industry_name,
-                   o.organization_id, o.name AS organization_name
-            FROM billionaires b
-            JOIN countries c ON b.citizenship_country_id = c.country_id
-            JOIN industries i ON b.industry_id = i.industry_id
-            LEFT JOIN organizations o ON b.organization_id = o.organization_id
-            WHERE b.full_name LIKE ?
-            ORDER BY b.rank ASC, b.full_name ASC
-            LIMIT ? OFFSET ?
-        """, [pattern, per_page, offset]).fetchall()
-    else:
-        total = db.execute('SELECT COUNT(*) AS n FROM billionaires').fetchone()['n']
-        billionaires = db.execute("""
-            SELECT b.billionaire_id, b.rank, b.full_name, b.net_worth_million,
-                   b.age, b.self_made,
-                   c.country_id, c.name AS country_name,
-                   i.industry_id, i.name AS industry_name,
-                   o.organization_id, o.name AS organization_name
-            FROM billionaires b
-            JOIN countries c ON b.citizenship_country_id = c.country_id
-            JOIN industries i ON b.industry_id = i.industry_id
-            LEFT JOIN organizations o ON b.organization_id = o.organization_id
-            ORDER BY b.rank ASC, b.full_name ASC
-            LIMIT ? OFFSET ?
-        """, [per_page, offset]).fetchall()
+    total = db.execute(
+        'SELECT COUNT(*) AS n FROM billionaires WHERE full_name LIKE ?',
+        [pattern]
+    ).fetchone()['n']
+
+    billionaires = db.execute("""
+        SELECT b.billionaire_id, b.rank, b.full_name, b.net_worth_million,
+               b.age, b.self_made,
+               c.country_id, c.name AS country_name,
+               i.industry_id, i.name AS industry_name,
+               o.organization_id, o.name AS organization_name
+        FROM billionaires b
+        JOIN countries c ON b.citizenship_country_id = c.country_id
+        JOIN industries i ON b.industry_id = i.industry_id
+        LEFT JOIN organizations o ON b.organization_id = o.organization_id
+        WHERE b.full_name LIKE ?
+        ORDER BY b.rank ASC, b.full_name ASC
+        LIMIT ? OFFSET ?
+    """, [pattern, per_page, offset]).fetchall()
 
     total_pages = max(1, math.ceil(total / per_page))
-
     return render_template(
         'billionaires.html',
         billionaires=billionaires,
@@ -120,10 +95,7 @@ def get_billionaire(id):
     return render_template('billionaire.html', b=billionaire, sources=sources)
 
 
-# ===========================================================================
-# Entidade: Países (/countries e /countries/<id>)
-# ===========================================================================
-
+# Paises
 @APP.route('/countries')
 def list_countries():
     countries = db.execute("""
@@ -188,10 +160,7 @@ def get_country(id):
     )
 
 
-# ===========================================================================
-# Entidade: Estados (/states e /states/<id>)
-# ===========================================================================
-
+# Estados (EUA)
 @APP.route('/states')
 def list_states():
     states = db.execute("""
@@ -233,17 +202,10 @@ def get_state(id):
         ORDER BY b.net_worth_million DESC, b.full_name ASC
     """, [id]).fetchall()
 
-    return render_template(
-        'state.html',
-        state=state,
-        billionaires=billionaires,
-    )
+    return render_template('state.html', state=state, billionaires=billionaires)
 
 
-# ===========================================================================
-# Entidade: Indústrias (/industries e /industries/<id>)
-# ===========================================================================
-
+# Industrias
 @APP.route('/industries')
 def list_industries():
     industries = db.execute("""
@@ -279,17 +241,10 @@ def get_industry(id):
         ORDER BY b.net_worth_million DESC, b.full_name ASC
     """, [id]).fetchall()
 
-    return render_template(
-        'industry.html',
-        industry=industry,
-        billionaires=billionaires,
-    )
+    return render_template('industry.html', industry=industry, billionaires=billionaires)
 
 
-# ===========================================================================
-# Entidade: Organizações (/organizations e /organizations/<id>)
-# ===========================================================================
-
+# Organizacoes
 @APP.route('/organizations')
 def list_organizations():
     organizations = db.execute("""
@@ -325,41 +280,24 @@ def get_organization(id):
         ORDER BY b.net_worth_million DESC, b.full_name ASC
     """, [id]).fetchall()
 
-    return render_template(
-        'organization.html',
-        organization=organization,
-        billionaires=billionaires,
-    )
+    return render_template('organization.html', organization=organization, billionaires=billionaires)
 
 
-# ===========================================================================
-# Entidade: Fontes de Riqueza (/wealth_sources e /wealth_sources/<id>)
-# ===========================================================================
-
+# Fontes de riqueza
 @APP.route('/wealth_sources')
 def list_wealth_sources():
     search = request.args.get('q', default='').strip()
+    pattern = f'%{search}%'
 
-    if search:
-        pattern = f'%{search}%'
-        sources = db.execute("""
-            SELECT ws.source_id, ws.name,
-                   COUNT(bs.billionaire_id) AS billionaire_count
-            FROM wealth_sources ws
-            LEFT JOIN billionaire_sources bs ON ws.source_id = bs.source_id
-            WHERE ws.name LIKE ?
-            GROUP BY ws.source_id
-            ORDER BY billionaire_count DESC, ws.name ASC
-        """, [pattern]).fetchall()
-    else:
-        sources = db.execute("""
-            SELECT ws.source_id, ws.name,
-                   COUNT(bs.billionaire_id) AS billionaire_count
-            FROM wealth_sources ws
-            LEFT JOIN billionaire_sources bs ON ws.source_id = bs.source_id
-            GROUP BY ws.source_id
-            ORDER BY billionaire_count DESC, ws.name ASC
-        """).fetchall()
+    sources = db.execute("""
+        SELECT ws.source_id, ws.name,
+               COUNT(bs.billionaire_id) AS billionaire_count
+        FROM wealth_sources ws
+        LEFT JOIN billionaire_sources bs ON ws.source_id = bs.source_id
+        WHERE ws.name LIKE ?
+        GROUP BY ws.source_id
+        ORDER BY billionaire_count DESC, ws.name ASC
+    """, [pattern]).fetchall()
 
     return render_template('wealth_sources.html', sources=sources, search=search)
 
@@ -386,18 +324,10 @@ def get_wealth_source(id):
         ORDER BY b.net_worth_million DESC, b.full_name ASC
     """, [id]).fetchall()
 
-    return render_template(
-        'wealth_source.html',
-        source=source,
-        billionaires=billionaires,
-    )
+    return render_template('wealth_source.html', source=source, billionaires=billionaires)
 
 
-# ===========================================================================
-# As 10 Interrogações SQL (/queries/1 até /queries/10)
-# TODO: Substituir pelas 10 interrogações entregues pela Pessoa 3 (sql/queries.sql)
-# ===========================================================================
-
+# Interrogacoes SQL (1 a 10)
 @APP.route('/queries/1')
 def query1():
     min_worth = request.args.get('min_worth', default=20000, type=int)
@@ -452,7 +382,6 @@ def query3():
     return render_template('query3.html', rows=rows)
 
 
-# Rotas provisórias para Q4..Q10 até a Pessoa 3 entregar sql/queries.sql
 @APP.route('/queries/<int:query_id>')
 def query_todo(query_id):
     if query_id < 4 or query_id > 10:
@@ -460,10 +389,7 @@ def query_todo(query_id):
     return render_template('query_todo.html', query_id=query_id)
 
 
-# ===========================================================================
-# Página de erro 404
-# ===========================================================================
-
+# Erro 404
 @APP.errorhandler(404)
 def page_not_found(_error):
     return render_template('404.html'), 404

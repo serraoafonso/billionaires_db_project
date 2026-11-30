@@ -1,12 +1,10 @@
 {% extends 'base.html' %}
 
-{% block title %}Fontes de Riqueza · Billionaires DB{% endblock %}
+{% block title %}Fontes de Riqueza - Billionaires DB{% endblock %}
 
 {% block content %}
 <h1>Fontes de Riqueza</h1>
-<p class="subtitle">
-  {{ sources | length }} fontes{% if search %} encontradas para "{{ search }}"{% endif %}.
-</p>
+<p class="subtitle">{{ sources | length }} fontes{% if search %} para "{{ search }}"{% endif %}.</p>
 
 <form class="filter-form" method="get" action="/wealth_sources">
   <label for="q">Pesquisar fonte:</label>

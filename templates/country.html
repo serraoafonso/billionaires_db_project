@@ -1,33 +1,33 @@
 {% extends 'base.html' %}
 
-{% block title %}{{ country.name }} · Billionaires DB{% endblock %}
+{% block title %}{{ country.name }} - Billionaires DB{% endblock %}
 
 {% block content %}
-<p class="back-link"><a href="/countries">← Voltar a Países</a></p>
+<p class="back-link"><a href="/countries">Voltar a Países</a></p>
 <h1>{{ country.name }}</h1>
 
 <div class="detail-box">
-  <p><b>PIB (USD):</b> {{ "{:,}".format(country.gdp_usd) if country.gdp_usd is not none else '—' }}</p>
-  <p><b>População:</b> {{ "{:,}".format(country.population) if country.population is not none else '—' }}</p>
-  <p><b>CPI:</b> {{ country.cpi if country.cpi is not none else '—' }}</p>
-  <p><b>Variação CPI (%):</b> {{ country.cpi_change if country.cpi_change is not none else '—' }}</p>
-  <p><b>Esperança média de vida:</b> {{ country.life_expectancy if country.life_expectancy is not none else '—' }}</p>
-  <p><b>Taxa bruta ensino primário (%):</b> {{ country.primary_education_pct if country.primary_education_pct is not none else '—' }}</p>
-  <p><b>Taxa bruta ensino superior (%):</b> {{ country.tertiary_education_pct if country.tertiary_education_pct is not none else '—' }}</p>
-  <p><b>Receita fiscal (% PIB):</b> {{ country.tax_revenue_pct if country.tax_revenue_pct is not none else '—' }}</p>
-  <p><b>Taxa tributária total (%):</b> {{ country.total_tax_rate_pct if country.total_tax_rate_pct is not none else '—' }}</p>
+  <p><b>PIB (USD):</b> {{ country.gdp_usd if country.gdp_usd is not none else '-' }}</p>
+  <p><b>População:</b> {{ country.population if country.population is not none else '-' }}</p>
+  <p><b>CPI:</b> {{ country.cpi if country.cpi is not none else '-' }}</p>
+  <p><b>Variação CPI (%):</b> {{ country.cpi_change if country.cpi_change is not none else '-' }}</p>
+  <p><b>Esperança média de vida:</b> {{ country.life_expectancy if country.life_expectancy is not none else '-' }}</p>
+  <p><b>Ensino primário (%):</b> {{ country.primary_education_pct if country.primary_education_pct is not none else '-' }}</p>
+  <p><b>Ensino superior (%):</b> {{ country.tertiary_education_pct if country.tertiary_education_pct is not none else '-' }}</p>
+  <p><b>Receita fiscal (% PIB):</b> {{ country.tax_revenue_pct if country.tax_revenue_pct is not none else '-' }}</p>
+  <p><b>Taxa tributária total (%):</b> {{ country.total_tax_rate_pct if country.total_tax_rate_pct is not none else '-' }}</p>
   <p>
     <b>Coordenadas:</b>
     {% if country.latitude is not none and country.longitude is not none %}
       {{ country.latitude }}, {{ country.longitude }}
     {% else %}
-      —
+      -
     {% endif %}
   </p>
 </div>
 
 {% if states %}
-<h2>Estados em {{ country.name }} ({{ states | length }})</h2>
+<h2>Estados ({{ states | length }})</h2>
 <table>
   <thead>
     <tr>
@@ -48,7 +48,7 @@
 </table>
 {% endif %}
 
-<h2>Bilionários com cidadania em {{ country.name }} ({{ citizens | length }})</h2>
+<h2>Bilionários com cidadania ({{ citizens | length }})</h2>
 <table>
   <thead>
     <tr>
@@ -63,7 +63,7 @@
     <tr>
       <td>#{{ b.rank }}</td>
       <td><a href="/billionaires/{{ b.billionaire_id }}">{{ b.full_name }}</a></td>
-      <td>{{ "{:,}".format(b.net_worth_million) }}</td>
+      <td>{{ b.net_worth_million }}</td>
       <td><a href="/industries/{{ b.industry_id }}">{{ b.industry_name }}</a></td>
     </tr>
     {% else %}
@@ -74,7 +74,7 @@
   </tbody>
 </table>
 
-<h2>Bilionários residentes em {{ country.name }} ({{ residents | length }})</h2>
+<h2>Bilionários residentes ({{ residents | length }})</h2>
 <table>
   <thead>
     <tr>
@@ -91,13 +91,13 @@
     <tr>
       <td>#{{ b.rank }}</td>
       <td><a href="/billionaires/{{ b.billionaire_id }}">{{ b.full_name }}</a></td>
-      <td>{{ "{:,}".format(b.net_worth_million) }}</td>
+      <td>{{ b.net_worth_million }}</td>
       <td><a href="/countries/{{ b.citizenship_id }}">{{ b.citizenship_name }}</a></td>
       <td>
         {% if b.state_id %}
           <a href="/states/{{ b.state_id }}">{{ b.state_name }}</a>
         {% else %}
-          —
+          -
         {% endif %}
       </td>
       <td><a href="/industries/{{ b.industry_id }}">{{ b.industry_name }}</a></td>

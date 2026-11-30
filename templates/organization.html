@@ -1,13 +1,13 @@
 {% extends 'base.html' %}
 
-{% block title %}{{ organization.name }} · Billionaires DB{% endblock %}
+{% block title %}{{ organization.name }} - Billionaires DB{% endblock %}
 
 {% block content %}
-<p class="back-link"><a href="/organizations">← Voltar a Organizações</a></p>
+<p class="back-link"><a href="/organizations">Voltar a Organizações</a></p>
 <h1>{{ organization.name }}</h1>
 <p class="subtitle">{{ billionaires | length }} bilionários associados.</p>
 
-<h2>Bilionários associados</h2>
+<h2>Bilionários</h2>
 <table>
   <thead>
     <tr>
@@ -24,8 +24,8 @@
     <tr>
       <td>#{{ b.rank }}</td>
       <td><a href="/billionaires/{{ b.billionaire_id }}">{{ b.full_name }}</a></td>
-      <td>{{ b.title if b.title else '—' }}</td>
-      <td>{{ "{:,}".format(b.net_worth_million) }}</td>
+      <td>{{ b.title or '-' }}</td>
+      <td>{{ b.net_worth_million }}</td>
       <td><a href="/countries/{{ b.country_id }}">{{ b.country_name }}</a></td>
       <td><a href="/industries/{{ b.industry_id }}">{{ b.industry_name }}</a></td>
     </tr>

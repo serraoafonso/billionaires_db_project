@@ -1,16 +1,16 @@
 {% extends 'base.html' %}
 
-{% block title %}Organizações · Billionaires DB{% endblock %}
+{% block title %}Organizações - Billionaires DB{% endblock %}
 
 {% block content %}
 <h1>Organizações</h1>
-<p class="subtitle">{{ organizations | length }} organizações registadas.</p>
+<p class="subtitle">{{ organizations | length }} organizações.</p>
 
 <table>
   <thead>
     <tr>
       <th>Organização</th>
-      <th>Nº Bilionários associados</th>
+      <th>Nº Bilionários</th>
       <th>Património Total (M USD)</th>
     </tr>
   </thead>
@@ -19,7 +19,7 @@
     <tr>
       <td><a href="/organizations/{{ o.organization_id }}">{{ o.name }}</a></td>
       <td>{{ o.billionaire_count }}</td>
-      <td>{{ "{:,}".format(o.total_worth) }}</td>
+      <td>{{ o.total_worth }}</td>
     </tr>
     {% endfor %}
   </tbody>
