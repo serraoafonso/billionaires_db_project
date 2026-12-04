@@ -4,24 +4,25 @@
 
 {% block content %}
 <p class="back-link"><a href="/">Voltar ao Início</a></p>
-<h1>Q3 - Bilionários self-made acima da média da sua indústria</h1>
+<h1>Q3 - Indústrias e percentagem de self-made</h1>
+<p class="subtitle">Número de bilionários, idade média e percentagem de self-made por indústria ({{ rows | length }} resultados).</p>
 
 <table>
   <thead>
     <tr>
-      <th>Bilionário</th>
-      <th>Património (M USD)</th>
       <th>Indústria</th>
-      <th>Média da Indústria (M USD)</th>
+      <th>Nº Bilionários</th>
+      <th>Idade Média</th>
+      <th>Self-made (%)</th>
     </tr>
   </thead>
   <tbody>
     {% for r in rows %}
     <tr>
-      <td><a href="/billionaires/{{ r.billionaire_id }}">{{ r.full_name }}</a></td>
-      <td>{{ r.net_worth_million }}</td>
-      <td><a href="/industries/{{ r.industry_id }}">{{ r.industry_name }}</a></td>
-      <td>{{ r.industry_avg }}</td>
+      <td><a href="/industries/{{ r.industry_id }}">{{ r.industry }}</a></td>
+      <td>{{ r.num_billionaires }}</td>
+      <td>{{ r.avg_age if r.avg_age is not none else '-' }}</td>
+      <td>{{ r.self_made_pct }}%</td>
     </tr>
     {% endfor %}
   </tbody>

@@ -4,7 +4,8 @@
 
 {% block content %}
 <p class="back-link"><a href="/">Voltar ao Início</a></p>
-<h1>Q2 - Número de bilionários e riqueza total por país</h1>
+<h1>Q2 - Riqueza por país de cidadania</h1>
+<p class="subtitle">Países com pelo menos 10 bilionários, ordenados por património total ({{ rows | length }} resultados).</p>
 
 <table>
   <thead>
@@ -18,10 +19,10 @@
   <tbody>
     {% for r in rows %}
     <tr>
-      <td><a href="/countries/{{ r.country_id }}">{{ r.country_name }}</a></td>
-      <td>{{ r.total_billionaires }}</td>
-      <td>{{ r.total_worth }}</td>
-      <td>{{ r.avg_worth }}</td>
+      <td><a href="/countries/{{ r.country_id }}">{{ r.country }}</a></td>
+      <td>{{ r.num_billionaires }}</td>
+      <td>{{ r.total_net_worth_million }}</td>
+      <td>{{ r.avg_net_worth_million }}</td>
     </tr>
     {% endfor %}
   </tbody>

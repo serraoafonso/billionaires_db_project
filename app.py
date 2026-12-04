@@ -330,31 +330,39 @@ def get_wealth_source(id):
 # Interrogacoes SQL (1 a 10)
 @APP.route('/queries/1')
 def query1():
-    min_worth = request.args.get('min_worth', default=20000, type=int)
     rows = db.execute("""
-        SELECT b.billionaire_id, b.rank, b.full_name, b.net_worth_million,
-               c.country_id, c.name AS country_name,
-               i.industry_id, i.name AS industry_name
+        SELECT b.billionaire_id,
+               b.full_name,
+               b.net_worth_million,
+               c.country_id,
+               c.name AS citizenship_country,
+               i.industry_id,
+               i.name AS industry,
+               o.organization_id,
+               o.name AS organization
         FROM billionaires b
-        JOIN countries c ON b.citizenship_country_id = c.country_id
-        JOIN industries i ON b.industry_id = i.industry_id
-        WHERE b.net_worth_million >= ?
-        ORDER BY b.net_worth_million DESC, b.full_name ASC
-    """, [min_worth]).fetchall()
-    return render_template('query1.html', rows=rows, min_worth=min_worth)
+        JOIN countries c ON c.country_id = b.citizenship_country_id
+        JOIN industries i ON i.industry_id = b.industry_id
+        LEFT JOIN organizations o ON o.organization_id = b.organization_id
+        ORDER BY b.net_worth_million DESC
+        LIMIT 10
+    """).fetchall()
+    return render_template('query1.html', rows=rows)
 
 
 @APP.route('/queries/2')
 def query2():
     rows = db.execute("""
-        SELECT c.country_id, c.name AS country_name,
-               COUNT(b.billionaire_id) AS total_billionaires,
-               SUM(b.net_worth_million) AS total_worth,
-               ROUND(AVG(b.net_worth_million), 1) AS avg_worth
-        FROM countries c
-        JOIN billionaires b ON b.citizenship_country_id = c.country_id
+        SELECT c.country_id,
+               c.name AS country,
+               COUNT(*) AS num_billionaires,
+               SUM(b.net_worth_million) AS total_net_worth_million,
+               ROUND(AVG(b.net_worth_million), 1) AS avg_net_worth_million
+        FROM billionaires b
+        JOIN countries c ON c.country_id = b.citizenship_country_id
         GROUP BY c.country_id, c.name
-        ORDER BY total_worth DESC, c.name ASC
+        HAVING COUNT(*) >= 10
+        ORDER BY total_net_worth_million DESC
     """).fetchall()
     return render_template('query2.html', rows=rows)
 
@@ -362,31 +370,172 @@ def query2():
 @APP.route('/queries/3')
 def query3():
     rows = db.execute("""
-        SELECT b.billionaire_id, b.full_name, b.net_worth_million,
-               i.industry_id, i.name AS industry_name,
-               ROUND((
-                   SELECT AVG(b2.net_worth_million)
-                   FROM billionaires b2
-                   WHERE b2.industry_id = b.industry_id
-               ), 1) AS industry_avg
-        FROM billionaires b
-        JOIN industries i ON b.industry_id = i.industry_id
-        WHERE b.self_made = 1
-          AND b.net_worth_million > (
-              SELECT AVG(b2.net_worth_million)
-              FROM billionaires b2
-              WHERE b2.industry_id = b.industry_id
-          )
-        ORDER BY b.net_worth_million DESC, b.full_name ASC
+        SELECT i.industry_id,
+               i.name AS industry,
+               COUNT(*) AS num_billionaires,
+               ROUND(AVG(b.age), 1) AS avg_age,
+               ROUND(100.0 * SUM(b.self_made) / COUNT(*), 1) AS self_made_pct
+        FROM industries i
+        JOIN billionaires b ON b.industry_id = i.industry_id
+        GROUP BY i.industry_id, i.name
+        ORDER BY self_made_pct DESC
     """).fetchall()
     return render_template('query3.html', rows=rows)
 
 
-@APP.route('/queries/<int:query_id>')
-def query_todo(query_id):
-    if query_id < 4 or query_id > 10:
-        abort(404)
-    return render_template('query_todo.html', query_id=query_id)
+@APP.route('/queries/4')
+def query4():
+    rows = db.execute("""
+        SELECT b.billionaire_id,
+               b.full_name,
+               b.net_worth_million,
+               COUNT(bs.source_id) AS num_sources,
+               GROUP_CONCAT(ws.name, ', ') AS sources
+        FROM billionaires b
+        JOIN billionaire_sources bs ON bs.billionaire_id = b.billionaire_id
+        JOIN wealth_sources ws ON ws.source_id = bs.source_id
+        GROUP BY b.billionaire_id, b.full_name, b.net_worth_million
+        HAVING COUNT(bs.source_id) >= 3
+        ORDER BY num_sources DESC, b.net_worth_million DESC
+    """).fetchall()
+    return render_template('query4.html', rows=rows)
+
+
+@APP.route('/queries/5')
+def query5():
+    rows = db.execute("""
+        SELECT b.billionaire_id,
+               b.full_name,
+               b.net_worth_million,
+               cit.country_id AS citizenship_country_id,
+               cit.name AS citizenship_country,
+               res.country_id AS residence_country_id,
+               res.name AS residence_country
+        FROM billionaires b
+        JOIN countries cit ON cit.country_id = b.citizenship_country_id
+        JOIN countries res ON res.country_id = b.residence_country_id
+        WHERE b.residence_country_id <> b.citizenship_country_id
+        ORDER BY b.net_worth_million DESC
+    """).fetchall()
+    return render_template('query5.html', rows=rows)
+
+
+@APP.route('/queries/6')
+def query6():
+    rows = db.execute("""
+        SELECT c.country_id,
+               c.name AS country,
+               b.billionaire_id,
+               b.full_name,
+               b.net_worth_million
+        FROM billionaires b
+        JOIN countries c ON c.country_id = b.citizenship_country_id
+        WHERE b.net_worth_million = (
+            SELECT MAX(b2.net_worth_million)
+            FROM billionaires b2
+            WHERE b2.citizenship_country_id = b.citizenship_country_id
+        )
+        ORDER BY b.net_worth_million DESC
+    """).fetchall()
+    return render_template('query6.html', rows=rows)
+
+
+@APP.route('/queries/7')
+def query7():
+    rows = db.execute("""
+        SELECT b.billionaire_id,
+               b.full_name,
+               b.net_worth_million,
+               i.industry_id,
+               i.name AS industry,
+               ROUND((
+                   SELECT AVG(b2.net_worth_million)
+                   FROM billionaires b2
+                   WHERE b2.industry_id = b.industry_id
+               ), 1) AS industry_avg_million
+        FROM billionaires b
+        JOIN industries i ON i.industry_id = b.industry_id
+        WHERE b.self_made = 1
+          AND b.net_worth_million >= 10 * (
+              SELECT AVG(b2.net_worth_million)
+              FROM billionaires b2
+              WHERE b2.industry_id = b.industry_id
+          )
+        ORDER BY b.net_worth_million DESC
+    """).fetchall()
+    return render_template('query7.html', rows=rows)
+
+
+@APP.route('/queries/8')
+def query8():
+    rows = db.execute("""
+        SELECT s.state_id,
+               s.name AS state,
+               s.region,
+               COUNT(b.billionaire_id) AS num_billionaires,
+               COALESCE(SUM(b.net_worth_million), 0) AS total_net_worth_million
+        FROM states s
+        LEFT JOIN billionaires b ON b.residence_state_id = s.state_id
+        GROUP BY s.state_id, s.name, s.region
+        ORDER BY num_billionaires DESC, s.name
+    """).fetchall()
+    return render_template('query8.html', rows=rows)
+
+
+@APP.route('/queries/9')
+def query9():
+    rows = db.execute("""
+        SELECT c.country_id,
+               c.name AS country,
+               (
+                   SELECT COUNT(*)
+                   FROM billionaires b
+                   WHERE b.citizenship_country_id = c.country_id
+               ) AS num_billionaires
+        FROM countries c
+        WHERE EXISTS (
+            SELECT 1
+            FROM billionaires b
+            WHERE b.citizenship_country_id = c.country_id
+        )
+          AND NOT EXISTS (
+            SELECT 1
+            FROM billionaires b
+            WHERE b.citizenship_country_id = c.country_id
+              AND b.self_made = 1
+        )
+        ORDER BY num_billionaires DESC, c.name
+    """).fetchall()
+    return render_template('query9.html', rows=rows)
+
+
+@APP.route('/queries/10')
+def query10():
+    rows = db.execute("""
+        WITH country_stats AS (
+            SELECT citizenship_country_id AS country_id,
+                   COUNT(*) AS num_billionaires
+            FROM billionaires
+            GROUP BY citizenship_country_id
+        )
+        SELECT c.country_id,
+               c.name AS country,
+               cs.num_billionaires,
+               c.population,
+               ROUND(cs.num_billionaires * 1000000.0 / c.population, 3) AS billionaires_per_million,
+               ROUND(1.0 * c.gdp_usd / c.population, 0) AS gdp_per_capita_usd,
+               CASE
+                   WHEN 1.0 * c.gdp_usd / c.population >= 40000 THEN 'Alto'
+                   WHEN 1.0 * c.gdp_usd / c.population >= 10000 THEN 'Médio'
+                   ELSE 'Baixo'
+               END AS gdp_per_capita_level
+        FROM country_stats cs
+        JOIN countries c ON c.country_id = cs.country_id
+        WHERE c.population IS NOT NULL
+          AND c.gdp_usd IS NOT NULL
+        ORDER BY billionaires_per_million DESC
+    """).fetchall()
+    return render_template('query10.html', rows=rows)
 
 
 # Erro 404

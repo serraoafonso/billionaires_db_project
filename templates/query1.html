@@ -4,32 +4,33 @@
 
 {% block content %}
 <p class="back-link"><a href="/">Voltar ao Início</a></p>
-<h1>Q1 - Bilionários com património acima de um valor mínimo</h1>
-
-<form class="filter-form" method="get" action="/queries/1">
-  <label for="min_worth">Património mínimo (M USD):</label>
-  <input id="min_worth" type="number" name="min_worth" value="{{ min_worth }}" min="0">
-  <button type="submit">Filtrar</button>
-</form>
+<h1>Q1 - Top 10 bilionários mais ricos</h1>
+<p class="subtitle">Os 10 bilionários com maior fortuna, com país de cidadania, indústria e organização ({{ rows | length }} resultados).</p>
 
 <table>
   <thead>
     <tr>
-      <th>Rank</th>
       <th>Bilionário</th>
       <th>Património (M USD)</th>
       <th>Cidadania</th>
       <th>Indústria</th>
+      <th>Organização</th>
     </tr>
   </thead>
   <tbody>
     {% for r in rows %}
     <tr>
-      <td>#{{ r.rank }}</td>
       <td><a href="/billionaires/{{ r.billionaire_id }}">{{ r.full_name }}</a></td>
       <td>{{ r.net_worth_million }}</td>
-      <td><a href="/countries/{{ r.country_id }}">{{ r.country_name }}</a></td>
-      <td><a href="/industries/{{ r.industry_id }}">{{ r.industry_name }}</a></td>
+      <td><a href="/countries/{{ r.country_id }}">{{ r.citizenship_country }}</a></td>
+      <td><a href="/industries/{{ r.industry_id }}">{{ r.industry }}</a></td>
+      <td>
+        {% if r.organization_id %}
+          <a href="/organizations/{{ r.organization_id }}">{{ r.organization }}</a>
+        {% else %}
+          -
+        {% endif %}
+      </td>
     </tr>
     {% endfor %}
   </tbody>

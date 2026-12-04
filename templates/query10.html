@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block title %}Q10 - Billionaires DB{% endblock %}
+
+{% block content %}
+<p class="back-link"><a href="/">Voltar ao Início</a></p>
+<h1>Q10 - Bilionários por milhão de habitantes</h1>
+<p class="subtitle">Densidade de bilionários por milhão de habitantes e PIB per capita por país ({{ rows | length }} resultados).</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>País</th>
+      <th>Nº Bilionários</th>
+      <th>População</th>
+      <th>Bilionários / Milhão</th>
+      <th>PIB per Capita (USD)</th>
+      <th>Nível PIB</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in rows %}
+    <tr>
+      <td><a href="/countries/{{ r.country_id }}">{{ r.country }}</a></td>
+      <td>{{ r.num_billionaires }}</td>
+      <td>{{ r.population }}</td>
+      <td>{{ r.billionaires_per_million }}</td>
+      <td>{{ r.gdp_per_capita_usd | int }}</td>
+      <td>{{ r.gdp_per_capita_level }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

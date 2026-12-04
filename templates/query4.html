@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Q4 - Billionaires DB{% endblock %}
+
+{% block content %}
+<p class="back-link"><a href="/">Voltar ao Início</a></p>
+<h1>Q4 - Bilionários com 3 ou mais fontes de riqueza</h1>
+<p class="subtitle">Bilionários associados a pelo menos 3 fontes de riqueza distintas ({{ rows | length }} resultados).</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Bilionário</th>
+      <th>Património (M USD)</th>
+      <th>Nº Fontes</th>
+      <th>Fontes de Riqueza</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in rows %}
+    <tr>
+      <td><a href="/billionaires/{{ r.billionaire_id }}">{{ r.full_name }}</a></td>
+      <td>{{ r.net_worth_million }}</td>
+      <td>{{ r.num_sources }}</td>
+      <td>{{ r.sources }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}Q6 - Billionaires DB{% endblock %}
+
+{% block content %}
+<p class="back-link"><a href="/">Voltar ao Início</a></p>
+<h1>Q6 - Bilionário mais rico de cada país</h1>
+<p class="subtitle">Bilionário(s) com maior fortuna em cada país de cidadania ({{ rows | length }} resultados).</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>País</th>
+      <th>Bilionário</th>
+      <th>Património (M USD)</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in rows %}
+    <tr>
+      <td><a href="/countries/{{ r.country_id }}">{{ r.country }}</a></td>
+      <td><a href="/billionaires/{{ r.billionaire_id }}">{{ r.full_name }}</a></td>
+      <td>{{ r.net_worth_million }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

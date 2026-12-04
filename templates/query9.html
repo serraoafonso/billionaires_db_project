@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}Q9 - Billionaires DB{% endblock %}
+
+{% block content %}
+<p class="back-link"><a href="/">Voltar ao Início</a></p>
+<h1>Q9 - Países sem nenhum bilionário self-made</h1>
+<p class="subtitle">Países com bilionários em que todas as fortunas são herdadas ({{ rows | length }} resultados).</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>País</th>
+      <th>Nº Bilionários</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in rows %}
+    <tr>
+      <td><a href="/countries/{{ r.country_id }}">{{ r.country }}</a></td>
+      <td>{{ r.num_billionaires }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

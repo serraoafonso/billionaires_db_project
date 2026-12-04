@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Q5 - Billionaires DB{% endblock %}
+
+{% block content %}
+<p class="back-link"><a href="/">Voltar ao Início</a></p>
+<h1>Q5 - Bilionários que vivem fora do país de cidadania</h1>
+<p class="subtitle">Bilionários cujo país de residência difere do país de cidadania ({{ rows | length }} resultados).</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Bilionário</th>
+      <th>Património (M USD)</th>
+      <th>Cidadania</th>
+      <th>Residência</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in rows %}
+    <tr>
+      <td><a href="/billionaires/{{ r.billionaire_id }}">{{ r.full_name }}</a></td>
+      <td>{{ r.net_worth_million }}</td>
+      <td><a href="/countries/{{ r.citizenship_country_id }}">{{ r.citizenship_country }}</a></td>
+      <td><a href="/countries/{{ r.residence_country_id }}">{{ r.residence_country }}</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
