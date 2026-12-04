@@ -16,14 +16,7 @@
   <p><b>Ensino superior (%):</b> {{ country.tertiary_education_pct if country.tertiary_education_pct is not none else '-' }}</p>
   <p><b>Receita fiscal (% PIB):</b> {{ country.tax_revenue_pct if country.tax_revenue_pct is not none else '-' }}</p>
   <p><b>Taxa tributária total (%):</b> {{ country.total_tax_rate_pct if country.total_tax_rate_pct is not none else '-' }}</p>
-  <p>
-    <b>Coordenadas:</b>
-    {% if country.latitude is not none and country.longitude is not none %}
-      {{ country.latitude }}, {{ country.longitude }}
-    {% else %}
-      -
-    {% endif %}
-  </p>
+  <p><b>Coordenadas:</b> {{ country.latitude ~ ', ' ~ country.longitude if country.latitude is not none and country.longitude is not none else '-' }}</p>
 </div>
 
 {% if states %}
@@ -69,42 +62,6 @@
     {% else %}
     <tr>
       <td colspan="4">Nenhum bilionário com cidadania neste país.</td>
-    </tr>
-    {% endfor %}
-  </tbody>
-</table>
-
-<h2>Bilionários residentes ({{ residents | length }})</h2>
-<table>
-  <thead>
-    <tr>
-      <th>Rank</th>
-      <th>Nome</th>
-      <th>Património (M USD)</th>
-      <th>Cidadania</th>
-      <th>Estado</th>
-      <th>Indústria</th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for b in residents %}
-    <tr>
-      <td>#{{ b.rank }}</td>
-      <td><a href="/billionaires/{{ b.billionaire_id }}">{{ b.full_name }}</a></td>
-      <td>{{ b.net_worth_million }}</td>
-      <td><a href="/countries/{{ b.citizenship_id }}">{{ b.citizenship_name }}</a></td>
-      <td>
-        {% if b.state_id %}
-          <a href="/states/{{ b.state_id }}">{{ b.state_name }}</a>
-        {% else %}
-          -
-        {% endif %}
-      </td>
-      <td><a href="/industries/{{ b.industry_id }}">{{ b.industry_name }}</a></td>
-    </tr>
-    {% else %}
-    <tr>
-      <td colspan="6">Nenhum bilionário residente neste país.</td>
     </tr>
     {% endfor %}
   </tbody>

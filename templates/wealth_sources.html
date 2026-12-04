@@ -4,16 +4,7 @@
 
 {% block content %}
 <h1>Fontes de Riqueza</h1>
-<p class="subtitle">{{ sources | length }} fontes{% if search %} para "{{ search }}"{% endif %}.</p>
-
-<form class="filter-form" method="get" action="/wealth_sources">
-  <label for="q">Pesquisar fonte:</label>
-  <input id="q" type="text" name="q" value="{{ search }}" placeholder="Ex.: real estate, software">
-  <button type="submit">Pesquisar</button>
-  {% if search %}
-    <a href="/wealth_sources">Limpar</a>
-  {% endif %}
-</form>
+<p class="subtitle">{{ sources | length }} fontes de riqueza.</p>
 
 <table>
   <thead>
@@ -27,10 +18,6 @@
     <tr>
       <td><a href="/wealth_sources/{{ s.source_id }}">{{ s.name }}</a></td>
       <td>{{ s.billionaire_count }}</td>
-    </tr>
-    {% else %}
-    <tr>
-      <td colspan="2">Nenhuma fonte de riqueza encontrada.</td>
     </tr>
     {% endfor %}
   </tbody>

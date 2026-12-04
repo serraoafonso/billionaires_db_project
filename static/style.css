@@ -73,44 +73,22 @@ h2 {
   font-size: 14px;
 }
 
-.card-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 12px;
-}
-
-.card, .detail-box, .query-list {
+.detail-box, .simple-list {
   background: white;
   border: 1px solid #ddd;
-  border-radius: 4px;
   padding: 14px;
-}
-
-.card {
-  display: block;
-  color: #222;
-}
-
-.card:hover {
-  border-color: #999;
-  text-decoration: none;
-}
-
-.card-label {
-  display: block;
-  font-size: 13px;
-  color: #555;
-}
-
-.card-value {
-  display: block;
-  font-size: 24px;
-  font-weight: bold;
-  margin-top: 4px;
 }
 
 .detail-box p {
   margin: 5px 0;
+}
+
+.simple-list {
+  padding-left: 34px;
+}
+
+.simple-list li {
+  margin: 6px 0;
 }
 
 table {
@@ -130,43 +108,6 @@ th, td {
 th {
   background: #eee;
   font-size: 13px;
-}
-
-.filter-form {
-  margin-bottom: 14px;
-}
-
-.filter-form input {
-  padding: 6px 8px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  width: 200px;
-  margin: 0 6px;
-}
-
-.filter-form button {
-  padding: 6px 12px;
-  border: none;
-  border-radius: 4px;
-  background: #222;
-  color: white;
-  cursor: pointer;
-}
-
-.pagination {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 14px 0 20px;
-  font-size: 14px;
-}
-
-.query-list {
-  padding-left: 34px;
-}
-
-.query-list li {
-  margin: 6px 0;
 }
 
 .footer {

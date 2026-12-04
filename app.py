@@ -1,8 +1,4 @@
-import math
-import warnings
-warnings.filterwarnings('ignore', category=FutureWarning)
-
-from flask import Flask, abort, render_template, request
+from flask import Flask, abort, render_template
 import db
 
 APP = Flask(__name__)
@@ -25,17 +21,6 @@ def index():
 # Bilionarios
 @APP.route('/billionaires')
 def list_billionaires():
-    search = request.args.get('q', default='').strip()
-    page = max(1, request.args.get('page', default=1, type=int))
-    per_page = 100
-    offset = (page - 1) * per_page
-    pattern = f'%{search}%'
-
-    total = db.execute(
-        'SELECT COUNT(*) AS n FROM billionaires WHERE full_name LIKE ?',
-        [pattern]
-    ).fetchone()['n']
-
     billionaires = db.execute("""
         SELECT b.billionaire_id, b.rank, b.full_name, b.net_worth_million,
                b.age, b.self_made,
@@ -46,20 +31,9 @@ def list_billionaires():
         JOIN countries c ON b.citizenship_country_id = c.country_id
         JOIN industries i ON b.industry_id = i.industry_id
         LEFT JOIN organizations o ON b.organization_id = o.organization_id
-        WHERE b.full_name LIKE ?
         ORDER BY b.rank ASC, b.full_name ASC
-        LIMIT ? OFFSET ?
-    """, [pattern, per_page, offset]).fetchall()
-
-    total_pages = max(1, math.ceil(total / per_page))
-    return render_template(
-        'billionaires.html',
-        billionaires=billionaires,
-        search=search,
-        page=page,
-        total=total,
-        total_pages=total_pages,
-    )
+    """).fetchall()
+    return render_template('billionaires.html', billionaires=billionaires)
 
 
 @APP.route('/billionaires/<int:id>')
@@ -138,25 +112,11 @@ def get_country(id):
         ORDER BY b.net_worth_million DESC, b.full_name ASC
     """, [id]).fetchall()
 
-    residents = db.execute("""
-        SELECT b.billionaire_id, b.rank, b.full_name, b.net_worth_million,
-               cc.country_id AS citizenship_id, cc.name AS citizenship_name,
-               s.state_id, s.name AS state_name,
-               i.industry_id, i.name AS industry_name
-        FROM billionaires b
-        JOIN countries cc ON b.citizenship_country_id = cc.country_id
-        LEFT JOIN states s ON b.residence_state_id = s.state_id
-        JOIN industries i ON b.industry_id = i.industry_id
-        WHERE b.residence_country_id = ?
-        ORDER BY b.net_worth_million DESC, b.full_name ASC
-    """, [id]).fetchall()
-
     return render_template(
         'country.html',
         country=country,
         states=states,
         citizens=citizens,
-        residents=residents,
     )
 
 
@@ -286,20 +246,15 @@ def get_organization(id):
 # Fontes de riqueza
 @APP.route('/wealth_sources')
 def list_wealth_sources():
-    search = request.args.get('q', default='').strip()
-    pattern = f'%{search}%'
-
     sources = db.execute("""
         SELECT ws.source_id, ws.name,
                COUNT(bs.billionaire_id) AS billionaire_count
         FROM wealth_sources ws
         LEFT JOIN billionaire_sources bs ON ws.source_id = bs.source_id
-        WHERE ws.name LIKE ?
         GROUP BY ws.source_id
         ORDER BY billionaire_count DESC, ws.name ASC
-    """, [pattern]).fetchall()
-
-    return render_template('wealth_sources.html', sources=sources, search=search)
+    """).fetchall()
+    return render_template('wealth_sources.html', sources=sources)
 
 
 @APP.route('/wealth_sources/<int:id>')
@@ -536,9 +491,3 @@ def query10():
         ORDER BY billionaires_per_million DESC
     """).fetchall()
     return render_template('query10.html', rows=rows)
-
-
-# Erro 404
-@APP.errorhandler(404)
-def page_not_found(_error):
-    return render_template('404.html'), 404

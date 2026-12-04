@@ -4,16 +4,7 @@
 
 {% block content %}
 <h1>Bilionários</h1>
-<p class="subtitle">{{ total }} registos{% if search %} para "{{ search }}"{% endif %} (página {{ page }} de {{ total_pages }}).</p>
-
-<form class="filter-form" method="get" action="/billionaires">
-  <label for="q">Pesquisar nome:</label>
-  <input id="q" type="text" name="q" value="{{ search }}" placeholder="Ex.: Musk, Arnault">
-  <button type="submit">Pesquisar</button>
-  {% if search %}
-    <a href="/billionaires">Limpar</a>
-  {% endif %}
-</form>
+<p class="subtitle">{{ billionaires | length }} registos.</p>
 
 <table>
   <thead>
@@ -46,27 +37,7 @@
         {% endif %}
       </td>
     </tr>
-    {% else %}
-    <tr>
-      <td colspan="8">Nenhum bilionário encontrado.</td>
-    </tr>
     {% endfor %}
   </tbody>
 </table>
-
-{% if total_pages > 1 %}
-<div class="pagination">
-  <div>
-    {% if page > 1 %}
-      <a href="/billionaires?page={{ page - 1 }}{% if search %}&q={{ search | urlencode }}{% endif %}">Anterior</a>
-    {% endif %}
-  </div>
-  <span>Página {{ page }} de {{ total_pages }}</span>
-  <div>
-    {% if page < total_pages %}
-      <a href="/billionaires?page={{ page + 1 }}{% if search %}&q={{ search | urlencode }}{% endif %}">Seguinte</a>
-    {% endif %}
-  </div>
-</div>
-{% endif %}
 {% endblock %}
