@@ -1,33 +1,29 @@
 import logging
-import os
-import re
 import sqlite3
+import re
+
+global DB, DB_FILE
 
 DB_FILE = 'billionaires.db'
-DB = {}
 
+DB = dict()
 
 def connect():
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), DB_FILE)
-    conn = sqlite3.connect(path, check_same_thread=False)
-    conn.row_factory = sqlite3.Row
-    conn.execute('PRAGMA foreign_keys = ON')
-    DB['conn'] = conn
-    logging.info('Connected to database: %s', path)
+  global DB, DB_FILE
+  c = sqlite3.connect(DB_FILE, check_same_thread=False)
+  print("connected", c)
+  c.row_factory = sqlite3.Row
+  DB['conn'] = c
+  DB['cursor'] = c.cursor()
+  logging.info('Connected to database')
 
-
-def execute(sql, args=None):
-    if 'conn' not in DB:
-        connect()
-    sql = re.sub(r'\s+', ' ', sql).strip()
-    logging.info('SQL: %s | Args: %s', sql, args)
-    cursor = DB['conn'].cursor()
-    if args is not None:
-        return cursor.execute(sql, args)
-    return cursor.execute(sql)
-
+def execute(sql,args=None):
+  global DB
+  sql = re.sub(r'\s+',' ', sql)
+  logging.info('SQL: {} Args: {}'.format(sql,args))
+  return DB['cursor'].execute(sql, args) \
+      if args != None else DB['cursor'].execute(sql)
 
 def close():
-    if 'conn' in DB:
-        DB['conn'].close()
-        del DB['conn']
+  global DB
+  DB['conn'].close()

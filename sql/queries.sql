@@ -1,12 +1,6 @@
--- =====================================================================
--- P3 - 10 interrogações SQL - Billionaires Statistics DB (CC2005)
--- Base de dados: billionaires.db (ver sql/schema.sql)
--- Todas as queries incluem os IDs no SELECT para a app gerar links.
--- =====================================================================
+-- 10 interrogacoes do projeto (as mesmas que estao no app.py)
 
-
--- Q1: Top 10 bilionários mais ricos
--- Descrição: Os 10 bilionários com maior fortuna, com país de cidadania, indústria e organização (LEFT JOIN porque a organização é opcional).
+-- Q1: top 10 mais ricos (LEFT JOIN porque a organizacao pode ser NULL)
 SELECT b.billionaire_id,
        b.full_name,
        b.net_worth_million,
@@ -23,9 +17,7 @@ LEFT JOIN organizations o ON o.organization_id = b.organization_id
 ORDER BY b.net_worth_million DESC
 LIMIT 10;
 
-
--- Q2: Riqueza por país de cidadania
--- Descrição: Número de bilionários, riqueza total e média por país, só para países com pelo menos 10 bilionários (GROUP BY + HAVING).
+-- Q2: riqueza por pais de cidadania, so paises com 10 ou mais bilionarios
 SELECT c.country_id,
        c.name AS country,
        COUNT(*) AS num_billionaires,
@@ -37,9 +29,7 @@ GROUP BY c.country_id, c.name
 HAVING COUNT(*) >= 10
 ORDER BY total_net_worth_million DESC;
 
-
--- Q3: Indústrias e percentagem de self-made
--- Descrição: Para cada indústria: número de bilionários, idade média e percentagem de self-made (self_made vale 0/1, por isso SUM conta os self-made).
+-- Q3: por industria, idade media e % de self-made (self_made e 0/1, o SUM conta os self-made)
 SELECT i.industry_id,
        i.name AS industry,
        COUNT(*) AS num_billionaires,
@@ -50,9 +40,7 @@ JOIN billionaires b ON b.industry_id = i.industry_id
 GROUP BY i.industry_id, i.name
 ORDER BY self_made_pct DESC;
 
-
--- Q4: Bilionários com 3 ou mais fontes de riqueza
--- Descrição: Usa a tabela associativa billionaire_sources (M:N) para contar e listar as fontes de cada bilionário (GROUP BY + HAVING + GROUP_CONCAT).
+-- Q4: bilionarios com 3 ou mais fontes de riqueza
 SELECT b.billionaire_id,
        b.full_name,
        b.net_worth_million,
@@ -65,9 +53,7 @@ GROUP BY b.billionaire_id, b.full_name, b.net_worth_million
 HAVING COUNT(bs.source_id) >= 3
 ORDER BY num_sources DESC, b.net_worth_million DESC;
 
-
--- Q5: Bilionários que vivem fora do país de cidadania
--- Descrição: Junta countries duas vezes (aliases cit e res) para comparar país de cidadania e país de residência.
+-- Q5: bilionarios que vivem fora do pais de cidadania
 SELECT b.billionaire_id,
        b.full_name,
        b.net_worth_million,
@@ -81,9 +67,7 @@ JOIN countries res ON res.country_id = b.residence_country_id
 WHERE b.residence_country_id <> b.citizenship_country_id
 ORDER BY b.net_worth_million DESC;
 
-
--- Q6: Bilionário mais rico de cada país
--- Descrição: Subquery correlacionada: para cada bilionário calcula o máximo do seu país e mantém só quem tem esse valor. Em caso de empate no topo aparecem todos os empatados (não usamos LIMIT 1).
+-- Q6: o mais rico de cada pais (se houver empate aparecem os dois)
 SELECT c.country_id,
        c.name AS country,
        b.billionaire_id,
@@ -98,9 +82,7 @@ WHERE b.net_worth_million = (
       )
 ORDER BY b.net_worth_million DESC;
 
-
--- Q7: Self-made muito acima da média da sua indústria
--- Descrição: Bilionários self-made com fortuna pelo menos 10 vezes superior à média da sua indústria (subquery correlacionada com AVG).
+-- Q7: self-made com pelo menos 10x a media da sua industria
 SELECT b.billionaire_id,
        b.full_name,
        b.net_worth_million,
@@ -119,9 +101,7 @@ WHERE b.self_made = 1
       )
 ORDER BY b.net_worth_million DESC;
 
-
--- Q8: Bilionários por estado dos EUA
--- Descrição: Número de bilionários residentes e riqueza total por estado, com a região (LEFT JOIN a partir de states + COALESCE).
+-- Q8: bilionarios e riqueza total por estado dos EUA
 SELECT s.state_id,
        s.name AS state,
        s.region,
@@ -132,9 +112,7 @@ LEFT JOIN billionaires b ON b.residence_state_id = s.state_id
 GROUP BY s.state_id, s.name, s.region
 ORDER BY num_billionaires DESC, s.name;
 
-
--- Q9: Países sem nenhum bilionário self-made
--- Descrição: Países com bilionários em que toda a riqueza é herdada (EXISTS + NOT EXISTS).
+-- Q9: paises onde nenhum bilionario e self-made
 SELECT c.country_id,
        c.name AS country,
        (SELECT COUNT(*)
@@ -152,9 +130,7 @@ WHERE EXISTS (
       )
 ORDER BY num_billionaires DESC, c.name;
 
-
--- Q10: Bilionários por milhão de habitantes
--- Descrição: Densidade de bilionários por país usando a população, com PIB per capita e classificação Alto/Médio/Baixo (WITH + CASE).
+-- Q10: bilionarios por milhao de habitantes e nivel do PIB per capita
 WITH country_stats AS (
     SELECT citizenship_country_id AS country_id,
            COUNT(*) AS num_billionaires

@@ -66,4 +66,34 @@
     {% endfor %}
   </tbody>
 </table>
+
+<h2>Bilionários residentes ({{ residents | length }})</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Rank</th>
+      <th>Nome</th>
+      <th>Património (M USD)</th>
+      <th>Cidade</th>
+      <th>Cidadania</th>
+      <th>Indústria</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for b in residents %}
+    <tr>
+      <td>#{{ b.rank }}</td>
+      <td><a href="/billionaires/{{ b.billionaire_id }}">{{ b.full_name }}</a></td>
+      <td>{{ b.net_worth_million }}</td>
+      <td>{{ b.residence_city or '-' }}</td>
+      <td><a href="/countries/{{ b.citizenship_country_id }}">{{ b.citizenship_name }}</a></td>
+      <td><a href="/industries/{{ b.industry_id }}">{{ b.industry_name }}</a></td>
+    </tr>
+    {% else %}
+    <tr>
+      <td colspan="6">Nenhum bilionário residente neste país.</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
 {% endblock %}

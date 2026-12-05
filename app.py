@@ -7,14 +7,14 @@ APP = Flask(__name__)
 # Pagina inicial
 @APP.route('/')
 def index():
-    stats = {
-        'billionaires': db.execute('SELECT COUNT(*) AS n FROM billionaires').fetchone()['n'],
-        'countries': db.execute('SELECT COUNT(*) AS n FROM countries').fetchone()['n'],
-        'states': db.execute('SELECT COUNT(*) AS n FROM states').fetchone()['n'],
-        'industries': db.execute('SELECT COUNT(*) AS n FROM industries').fetchone()['n'],
-        'organizations': db.execute('SELECT COUNT(*) AS n FROM organizations').fetchone()['n'],
-        'wealth_sources': db.execute('SELECT COUNT(*) AS n FROM wealth_sources').fetchone()['n'],
-    }
+    stats = db.execute("""
+        SELECT (SELECT COUNT(*) FROM billionaires) AS billionaires,
+               (SELECT COUNT(*) FROM countries) AS countries,
+               (SELECT COUNT(*) FROM states) AS states,
+               (SELECT COUNT(*) FROM industries) AS industries,
+               (SELECT COUNT(*) FROM organizations) AS organizations,
+               (SELECT COUNT(*) FROM wealth_sources) AS wealth_sources
+    """).fetchone()
     return render_template('index.html', stats=stats)
 
 
@@ -74,11 +74,12 @@ def get_billionaire(id):
 def list_countries():
     countries = db.execute("""
         SELECT c.country_id, c.name, c.gdp_usd, c.population, c.life_expectancy,
-               COUNT(b.billionaire_id) AS billionaire_count
+               (SELECT COUNT(*) FROM billionaires b
+                WHERE b.citizenship_country_id = c.country_id) AS billionaire_count,
+               (SELECT COUNT(*) FROM billionaires b
+                WHERE b.residence_country_id = c.country_id) AS resident_count
         FROM countries c
-        LEFT JOIN billionaires b ON b.citizenship_country_id = c.country_id
-        GROUP BY c.country_id
-        ORDER BY billionaire_count DESC, c.name ASC
+        ORDER BY billionaire_count DESC, resident_count DESC, c.name ASC
     """).fetchall()
     return render_template('countries.html', countries=countries)
 
@@ -112,11 +113,24 @@ def get_country(id):
         ORDER BY b.net_worth_million DESC, b.full_name ASC
     """, [id]).fetchall()
 
+    residents = db.execute("""
+        SELECT b.billionaire_id, b.rank, b.full_name, b.net_worth_million,
+               b.residence_city,
+               c.country_id AS citizenship_country_id, c.name AS citizenship_name,
+               i.industry_id, i.name AS industry_name
+        FROM billionaires b
+        JOIN countries c ON b.citizenship_country_id = c.country_id
+        JOIN industries i ON b.industry_id = i.industry_id
+        WHERE b.residence_country_id = ?
+        ORDER BY b.net_worth_million DESC, b.full_name ASC
+    """, [id]).fetchall()
+
     return render_template(
         'country.html',
         country=country,
         states=states,
         citizens=citizens,
+        residents=residents,
     )
 
 

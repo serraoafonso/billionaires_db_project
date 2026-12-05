@@ -11,6 +11,7 @@
     <tr>
       <th>País</th>
       <th>Nº Bilionários (cidadania)</th>
+      <th>Nº Bilionários (residência)</th>
       <th>PIB (B USD)</th>
       <th>População</th>
       <th>Esperança de Vida</th>
@@ -21,6 +22,7 @@
     <tr>
       <td><a href="/countries/{{ c.country_id }}">{{ c.name }}</a></td>
       <td>{{ c.billionaire_count }}</td>
+      <td>{{ c.resident_count }}</td>
       <td>{{ "%.1f"|format(c.gdp_usd / 1e9) if c.gdp_usd is not none else '-' }}</td>
       <td>{{ c.population if c.population is not none else '-' }}</td>
       <td>{{ "%.1f"|format(c.life_expectancy) if c.life_expectancy is not none else '-' }}</td>
